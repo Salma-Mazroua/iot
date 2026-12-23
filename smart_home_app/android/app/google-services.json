@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "350999057396",
+    "firebase_url": "https://smart-home-633ac-default-rtdb.firebaseio.com",
+    "project_id": "smart-home-633ac",
+    "storage_bucket": "smart-home-633ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350999057396:android:cc32eedf4397b07e8b1fa1",
+        "android_client_info": {
+          "package_name": "com.iotteam.smart_home_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNGvlCdCE4bBGJEJ7xr_PVRt-C_xtc938"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
