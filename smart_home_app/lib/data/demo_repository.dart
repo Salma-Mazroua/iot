@@ -21,15 +21,12 @@ class DemoRepository extends DeviceRepository {
   ControlState _control = const ControlState();
   AppSettings _app = const AppSettings();
   final List<HistoryEvent> _history = []; // newest first
-  final List<Reading> _readings = []; // oldest first
 
   // Simulated sensors
   int _light = 520;
   bool _motion = false, _led1 = false, _led2 = false, _gas = false;
   DateTime _lastMotion = DateTime(2000);
   DateTime? _gasUntil;
-  int _motionsThisMinute = 0;
-  DateTime _lastSample = DateTime.now();
 
   @override
   bool get isDemo => true;
@@ -54,7 +51,7 @@ class DemoRepository extends DeviceRepository {
     motion: _motion,
     light: _light,
     lightPct: _light * 100 ~/ 1023,
-    dark: _light < _control.settings.darkThreshold,
+    dark: _light < ControlSettings.darkThreshold,
     gas: _gas ? GasState.detected : GasState.ok,
     buzzer: _gas,
     rssi: -58,
@@ -77,12 +74,6 @@ class DemoRepository extends DeviceRepository {
 
   @override
   Stream<HistoryEvent> newEvents() => _events.stream;
-
-  @override
-  Stream<List<Reading>> watchReadings(Duration range) => _watch(() {
-    final from = DateTime.now().subtract(range);
-    return _readings.where((r) => r.ts.isAfter(from)).toList();
-  });
 
   @override
   Future<void> setControl({LightMode? mode, bool? led1, bool? led2}) async {
@@ -116,7 +107,6 @@ class DemoRepository extends DeviceRepository {
   void simulateMotion() {
     if (!_motion) {
       // Like the firmware: one event per motion session, not per PIR pulse.
-      _motionsThisMinute++;
       _add('motion', 'Motion detected');
     }
     _motion = true;
@@ -128,7 +118,7 @@ class DemoRepository extends DeviceRepository {
   void simulateGas() => _gasUntil = DateTime.now().add(const Duration(seconds: 10));
 
   void toggleDarkness() {
-    _light = _light < _control.settings.darkThreshold ? 560 : 60;
+    _light = _light < ControlSettings.darkThreshold ? 560 : 60;
     _applyLights();
     _changes.add(null);
   }
@@ -142,8 +132,7 @@ class DemoRepository extends DeviceRepository {
   }
 
   void _applyLights() {
-    final s = _control.settings;
-    final dark = _light < s.darkThreshold;
+    final dark = _light < ControlSettings.darkThreshold;
     final (n1, n2) = switch (_control.mode) {
       LightMode.auto => (_motion, _motion && dark),
       LightMode.manual => (_control.led1, _control.led2),
@@ -176,39 +165,19 @@ class DemoRepository extends DeviceRepository {
       _add('gas', gas ? 'Gas detected' : 'Gas cleared');
     }
 
-    if (now.difference(_lastSample).inSeconds >= 60) {
-      _lastSample = now;
-      _readings.add(
-        Reading(
-          ts: now,
-          lightPct: _light * 100 ~/ 1023,
-          motions: _motionsThisMinute,
-          gas: _gas,
-          led1: _led1,
-          led2: _led2,
-        ),
-      );
-      _motionsThisMinute = 0;
-    }
     _changes.add(null);
   }
 
-  /// Seven days of believable history so the statistics screen has something to show.
+  /// Seven days of believable history so the history screen has something to show.
   void _seedPast() {
     final now = DateTime.now();
     final start = now.subtract(const Duration(days: 7));
     final events = <HistoryEvent>[];
     for (var t = start; t.isBefore(now); t = t.add(const Duration(minutes: 1))) {
       final h = t.hour + t.minute / 60;
-      final daylight = max(0.0, sin((h - 6) / 12 * pi)); // 0 at night, 1 at noon
       final evening = h >= 18 && h <= 23;
       final busy = evening || (h >= 7 && h <= 9);
       final motions = _rng.nextDouble() < (busy ? 0.25 : 0.03) ? 1 + _rng.nextInt(2) : 0;
-      final light = (40 + daylight * 600 + _rng.nextInt(40)).round();
-      final dark = light < 125;
-      _readings.add(
-        Reading(ts: t, lightPct: light * 100 ~/ 1023, motions: motions, led1: motions > 0, led2: motions > 0 && dark),
-      );
       if (motions > 0 && _rng.nextDouble() < 0.15) {
         events.add(HistoryEvent(id: 'seed${_nextId++}', type: 'motion', msg: 'Motion detected', ts: t));
         events.add(HistoryEvent(id: 'seed${_nextId++}', type: 'led', msg: 'LED 1 turned ON', ts: t));

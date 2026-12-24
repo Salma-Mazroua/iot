@@ -73,18 +73,18 @@ class DeviceStatus {
 
 /// Values the app can change; the board reads them from /smartHome/control/settings.
 class ControlSettings {
-  const ControlSettings({this.darkThreshold = 125, this.offDelaySec = 10});
+  const ControlSettings({this.offDelaySec = 10});
 
-  final int darkThreshold; // 0..1023
+  /// Fixed: below this LDR reading (0..1023) the room counts as dark.
+  static const darkThreshold = 125;
+
   final int offDelaySec;
 
-  factory ControlSettings.fromMap(Map<String, Object?> m) =>
-      ControlSettings(darkThreshold: asInt(m['darkThreshold'], 125), offDelaySec: asInt(m['offDelaySec'], 10));
+  factory ControlSettings.fromMap(Map<String, Object?> m) => ControlSettings(offDelaySec: asInt(m['offDelaySec'], 10));
 
   Map<String, Object?> toMap() => {'darkThreshold': darkThreshold, 'offDelaySec': offDelaySec};
 
-  ControlSettings copyWith({int? darkThreshold, int? offDelaySec}) =>
-      ControlSettings(darkThreshold: darkThreshold ?? this.darkThreshold, offDelaySec: offDelaySec ?? this.offDelaySec);
+  ControlSettings copyWith({int? offDelaySec}) => ControlSettings(offDelaySec: offDelaySec ?? this.offDelaySec);
 }
 
 /// Commands from the app: /smartHome/control.
@@ -125,32 +125,6 @@ class HistoryEvent {
   );
 
   bool get isAlert => const {'gas', 'network'}.contains(type);
-}
-
-/// One statistics sample from /smartHome/readings (one per minute).
-class Reading {
-  const Reading({
-    required this.ts,
-    this.lightPct,
-    this.motions = 0,
-    this.gas = false,
-    this.led1 = false,
-    this.led2 = false,
-  });
-
-  final DateTime ts;
-  final int? lightPct;
-  final int motions;
-  final bool gas, led1, led2;
-
-  factory Reading.fromMap(Map<String, Object?> m) => Reading(
-    ts: asTime(m['ts']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-    lightPct: m['lightPct'] is num ? asInt(m['lightPct']) : null,
-    motions: asInt(m['motions']),
-    gas: asBool(m['gas']),
-    led1: asBool(m['led1']),
-    led2: asBool(m['led2']),
-  );
 }
 
 /// App-only preferences: /smartHome/appSettings. The board never reads these.

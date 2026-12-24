@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../widgets/common.dart';
-import 'stats_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenTab});
@@ -17,16 +16,7 @@ class HomeScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Smart Home'),
-        actions: [
-          IconButton(
-            tooltip: 'Statistics',
-            icon: const Icon(Icons.insights),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Smart Home')),
       body: PageList(
         children: [
           const TopNotices(),
@@ -100,12 +90,6 @@ class HomeScreen extends StatelessWidget {
             child: state.history.isEmpty
                 ? const ListTile(title: Text('No activity yet'))
                 : Column(children: [for (final e in state.history.take(5)) EventTile(e)]),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.tonalIcon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
-            icon: const Icon(Icons.insights),
-            label: const Text('View statistics'),
           ),
         ],
       ),

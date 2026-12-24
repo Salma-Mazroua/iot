@@ -89,4 +89,3 @@ smartHome/
 | Alerts & Notifications | `history` (gas/network), `status/lastSeen` | `appSettings` |
 | Activity History | `history` مترتّبة بالـ `ts` | — |
 | Settings | `control/settings`, `appSettings` | `control/settings/*`, `appSettings/*` |
-| Statistics (جوه Home أو شاشة لوحدها) | `readings` (منحنى النور، عدد الحركات، وقت تشغيل الـ LEDs) | — |

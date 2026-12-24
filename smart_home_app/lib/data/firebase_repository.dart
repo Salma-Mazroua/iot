@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models.dart';
 import 'repository.dart';
@@ -9,6 +10,10 @@ class FirebaseRepository extends DeviceRepository {
   FirebaseRepository() {
     _offsetSub = _db.ref('.info/serverTimeOffset').onValue.listen((e) {
       _offsetMs = asInt(e.snapshot.value);
+    });
+    // The threshold is fixed now, so replace any older value the board would still read.
+    _root.child('control/settings/darkThreshold').set(ControlSettings.darkThreshold).catchError((Object e) {
+      debugPrint('Could not set darkThreshold: $e');
     });
   }
 
@@ -59,21 +64,6 @@ class FirebaseRepository extends DeviceRepository {
       .onChildAdded
       .where((e) => e.snapshot.value is Map)
       .map((e) => HistoryEvent.fromMap(e.snapshot.key ?? '', asMap(e.snapshot.value)));
-
-  @override
-  Stream<List<Reading>> watchReadings(Duration range) => _root
-      .child('readings')
-      .orderByChild('ts')
-      .startAt(serverNow().subtract(range).millisecondsSinceEpoch)
-      .onValue
-      .map((e) {
-        final list = [
-          for (final c in e.snapshot.children)
-            if (c.value is Map) Reading.fromMap(asMap(c.value)),
-        ];
-        list.sort((a, b) => a.ts.compareTo(b.ts));
-        return list;
-      });
 
   @override
   Future<void> setControl({LightMode? mode, bool? led1, bool? led2}) =>

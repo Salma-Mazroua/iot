@@ -17,9 +17,6 @@ abstract class DeviceRepository {
   /// Only events added after the call, used for notifications.
   Stream<HistoryEvent> newEvents();
 
-  /// Oldest first.
-  Stream<List<Reading>> watchReadings(Duration range);
-
   /// The server's clock, so "is the board online?" doesn't depend on the phone's clock.
   DateTime serverNow();
 

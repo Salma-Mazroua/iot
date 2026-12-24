@@ -13,7 +13,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   // Values while a slider is being dragged; sent to the cloud when released.
-  double? _threshold, _delay;
+  double? _delay;
 
   static const _dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -25,7 +25,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final s = state.status;
     final text = Theme.of(context).textTheme;
 
-    final threshold = _threshold ?? c.darkThreshold.toDouble();
     final delay = _delay ?? c.offDelaySec.toDouble().clamp(5, 120);
 
     return Scaffold(
@@ -40,33 +39,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Darkness threshold: ${threshold.round()}', style: text.titleSmall),
-                  Text(
-                    'Below this LDR reading (0–1023) the room counts as dark and LED 2 joins LED 1. '
-                    '${s == null ? '' : 'Current reading: ${s.light} (${s.dark ? 'dark' : 'bright'}).'}',
-                    style: text.bodySmall,
-                  ),
-                  Slider(
-                    value: threshold.clamp(0, 1023),
-                    max: 1023,
-                    divisions: 1023,
-                    label: '${threshold.round()}',
-                    onChanged: (v) => setState(() => _threshold = v),
-                    onChangeEnd: (v) {
-                      state.updateSettings(c.copyWith(darkThreshold: v.round()));
-                      setState(() => _threshold = null);
-                    },
-                  ),
-                  if (s != null)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.my_location, size: 18),
-                        label: const Text('Use current reading'),
-                        onPressed: () => state.updateSettings(c.copyWith(darkThreshold: s.light)),
-                      ),
-                    ),
-                  const Divider(),
                   Text('Automatic turn-off delay: ${delay.round()} s', style: text.titleSmall),
                   Slider(
                     value: delay,
